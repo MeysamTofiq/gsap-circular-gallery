@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Placeholder Generator</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      padding: 2rem;
+      text-align: center;
+    }
+    canvas { border: 1px solid #ccc; margin: 10px; }
+    button { padding: 10px 20px; font-size: 16px; cursor: pointer; margin: 10px; }
+  </style>
+</head>
+<body>
+  <h1>تولیدکننده تصاویر PNG آزمایشی محصول</h1>
+  <p>برای تست انیمیشن، این تصویرها را دانلود و در پوشه img قرار دهید:</p>
+  <div id="canvasContainer" style="display: flex; flex-wrap: wrap; justify-content: center;"></div>
+  <button id="downloadAll">دانلود تمام تصاویر (ZIP)</button>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/1.3.8/FileSaver.min.js"></script>
+  <script>
+    const productNames = ['کفش ورزشی نایک','هدفون سونی','ساعت هوشمند اپل','کوله پشتی لپتاپ','عینک آفتابی','کرم ضدآفتاب'];
+    const colors = ['#FF6B6B','#4ECDC4','#45B7D1','#96CEB4','#FFEAA7','#DDA0DD','#98D8C8','#F7DC6F','#BB8FCE','#85C1E9'];
+
+    function createPlaceholder(name, index) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 600;
+      canvas.height = 600;
+      const ctx = canvas.getContext('2d');
+
+      // پس‌زمینه شیشه‌ای مدرن
+      const bg = ctx.createLinearGradient(0, 0, 600, 600);
+      bg.addColorStop(0, '#ffffff');
+      bg.addColorStop(1, '#e8e8e8');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 600, 600);
+
+      // سایه دور
+      ctx.shadowColor = 'rgba(0,0,0,0.15)';
+      ctx.shadowBlur = 20;
+      ctx.shadowOffsetX = 10;
+      ctx.shadowOffsetY = 10;
+
+      // شکل اصلی محصول (مستطیل گرد)
+      ctx.fillStyle = colors[index % colors.length];
+      ctx.beginPath();
+      ctx.roundRect(80, 60, 440, 480, 60);
+      ctx.fill();
+
+      ctx.shadowColor = 'transparent';
+
+      // طرح گرافیکی روی محصول
+      ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(300, 300, 120, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(255,255,255,0.8)';
+      ctx.beginPath();
+      ctx.arc(300, 300, 40, 0, Math.PI * 2);
+      ctx.fill();
+
+      // متن نام محصول
+      ctx.fillStyle = '#333';
+      ctx.font = 'bold 32px Arial';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(name, 300, 520);
+
+      return canvas;
+    }
+
+    function generatePlaceholders() {
+      const container = document.getElementById('canvasContainer');
+      const canvasArray = [];
+
+      for (let i = 0; i < 6; i++) {
+        const canvas = createPlaceholder(productNames[i], i);
+        canvas.id = `placeholder-${i}`;
+        container.appendChild(canvas);
+        canvasArray.push({ name: `product${i + 1}`, canvas: canvas });
+      }
+
+      document.getElementById('downloadAll').onclick = () => {
+        const zip = new JSZip();
+        canvasArray.forEach(item => {
+          const canvas = item.canvas;
+          canvas.toBlob(blob => {
+            zip.file(`${item.name}.png`, blob);
+            if (zip.files.length === canvasArray.length) {
+              zip.generateAsync({ type: 'blob' }).then(content => {
+                saveAs(content, 'product-photos.zip');
+              });
+            }
+          }, 'image/png');
+        });
+      };
+    }
+
+    generatePlaceholders();
+  </script>
+</body>
+</html>

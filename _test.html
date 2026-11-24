@@ -1,0 +1,693 @@
+﻿<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ع¯ط§ظ„ط±غŒ ع†ط±ط®ط§ظ† ظ…ط­طµظˆظ„ â€” GSAP ScrollTrigger</title>
+
+<!-- ظپظˆظ†طھ ظپط§ط±ط³غŒ -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+
+<style>
+/* ==========================================================================
+   غ±. ظ…طھط؛غŒط±ظ‡ط§ ظˆ ط±غŒط³طھ
+   ========================================================================== */
+:root{
+  --bg:#0a0a0e;
+  --panel:rgba(255,255,255,.045);
+  --panel-2:rgba(255,255,255,.07);
+  --line:rgba(255,255,255,.10);
+  --gold:#ffd166;
+  --gold-2:#ffb703;
+  --text:#f4f4f8;
+  --muted:#9a9aae;
+
+  /* âœ… ط§ظ†ط¯ط§ط²ظ‡ ظ¾ط§غŒظ‡â€ŒغŒ طھطµظˆغŒط± ظ…ط­طµظˆظ„ ط¯ط± ط­ط§ظ„طھ ع†ط±ط®ط§ظ† (ط¨ط±ط§غŒ طھط؛غŒغŒط± ط§ظ†ط¯ط§ط²ظ‡ ط§ط² ط§غŒظ†ط¬ط§) */
+  --pw:150px;
+  --ph:190px;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:auto}
+html,body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Vazirmatn',system-ui,-apple-system,sans-serif;
+  /* âœ… ط¨ط±ط§غŒ ط§غŒظ†ع©ظ‡ position:sticky ط®ط±ط§ط¨ ظ†ط´ظˆط¯ ط§ط² clip ط§ط³طھظپط§ط¯ظ‡ ظ…غŒâ€Œع©ظ†غŒظ… ظ†ظ‡ hidden */
+  overflow-x:clip;
+}
+img{display:block;max-width:100%}
+::selection{background:var(--gold);color:#111}
+
+/* ==========================================================================
+   غ². ظ…ط³غŒط± ط§ط³ع©ط±ظˆظ„ + طµط­ظ†ظ‡â€ŒغŒ ع†ط³ط¨ط§ظ† (Sticky Stage)
+   ========================================================================== */
+
+/* âœ… ط·ظˆظ„ ط§غŒظ† ظ†ط§ط­غŒظ‡ = ط·ظˆظ„ ع©ظ„ ط§ظ†غŒظ…غŒط´ظ† ط§ط³ع©ط±ظˆظ„.
+      ط§ع¯ط± ظ…غŒâ€Œط®ظˆط§ظ‡غŒ ط§ظ†غŒظ…غŒط´ظ† ط·ظˆظ„ط§ظ†غŒâ€Œطھط±/ع©ظ†ط¯طھط± ط´ظˆط¯ ظ‡ظ…غŒظ† ط§ط±طھظپط§ط¹ ط±ط§ ع©ظ… ظˆ ط²غŒط§ط¯ ع©ظ†. */
+.scroll-track{
+  position:relative;
+  height:560vh;
+}
+
+/* âœ… ظ‚ظ„ط¨ ع©ط§ط±: طµط­ظ†ظ‡ ط¨ط§ position:sticky ط¯ط± طھظ…ط§ظ… ظ…ط¯طھ ط§ط³ع©ط±ظˆظ„ ط¨ط§ظ„ط§غŒ طµظپط­ظ‡ ظ…غŒâ€Œظ…ط§ظ†ط¯ */
+.stage{
+  position:sticky;
+  top:0;
+  height:100vh;
+  height:100svh;
+  width:100%;
+  overflow:hidden;
+  isolation:isolate;
+}
+
+/* ظ†ظˆط± ظ¾ط³â€Œط²ظ…غŒظ†ظ‡ */
+.stage::before{
+  content:"";
+  position:absolute;
+  inset:-20%;
+  background:
+    radial-gradient(60% 50% at 50% 42%, rgba(255,209,102,.10), transparent 70%),
+    radial-gradient(50% 40% at 15% 10%, rgba(120,119,255,.10), transparent 70%),
+    radial-gradient(50% 40% at 85% 20%, rgba(255,95,109,.08), transparent 70%);
+  pointer-events:none;
+  z-index:0;
+}
+
+/* ==========================================================================
+   غ³. ظ…طھظ† ظ‡غŒط±ظˆ
+   ========================================================================== */
+.hero-copy{
+  position:absolute;
+  top:6vh;
+  left:0;
+  right:0;
+  z-index:6;
+  text-align:center;
+  padding:0 24px;
+  pointer-events:none;
+}
+.eyebrow{
+  display:inline-block;
+  font-size:12px;
+  letter-spacing:.22em;
+  color:var(--gold);
+  border:1px solid rgba(255,209,102,.35);
+  background:rgba(255,209,102,.08);
+  padding:6px 14px;
+  border-radius:999px;
+  margin-bottom:14px;
+}
+.hero-copy h1{
+  font-size:clamp(1.9rem,4.6vw,3.6rem);
+  line-height:1.15;
+  font-weight:900;
+  letter-spacing:-.01em;
+  background:linear-gradient(180deg,#fff 30%,#b9b9cf);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero-copy .sub{
+  margin-top:10px;
+  color:var(--muted);
+  font-size:clamp(.82rem,1.5vw,1rem);
+  line-height:1.8;
+}
+.hint{
+  margin-top:18px;
+  font-size:12px;
+  color:var(--gold);
+  opacity:.85;
+  animation:bob 2s ease-in-out infinite;
+}
+@keyframes bob{
+  0%,100%{transform:translateY(0);opacity:.55}
+  50%{transform:translateY(7px);opacity:1}
+}
+
+/* ==========================================================================
+   غ´. ط¯ط§غŒط±ظ‡ / ظ…ط¯ط§ط± ظ…ط­طµظˆظ„ط§طھ
+   ========================================================================== */
+.orbit{
+  position:absolute;
+  left:50%;
+  top:44%;
+  width:0;
+  height:0;
+  z-index:5;
+  pointer-events:none;
+}
+
+/* ط­ظ„ظ‚ظ‡â€ŒغŒ ط±ط§ظ‡ظ†ظ…ط§غŒ ظ…ط³غŒط± (ظپظ‚ط· طھط²ط¦غŒظ†غŒ) */
+.ring{
+  position:absolute;
+  left:50%;
+  top:44%;
+  width:0;height:0;
+  z-index:4;
+  pointer-events:none;
+  opacity:.55;
+}
+.ring span{
+  position:absolute;
+  left:50%;top:50%;
+  width:100%;height:100%;
+  transform:translate(-50%,-50%);
+  border:1px dashed rgba(255,255,255,.14);
+  border-radius:50%;
+}
+
+/* ط¢غŒطھظگظ… ظ…ط­طµظˆظ„ ط¯ط± ط­ط§ظ„ ع†ط±ط®ط´ */
+.orbit-item{
+  position:absolute;
+  left:0;
+  top:0;
+  width:var(--pw);
+  height:var(--ph);
+  will-change:transform,opacity;
+  transform-origin:50% 50%;
+  backface-visibility:hidden;
+}
+.orbit-item .frame{
+  width:100%;
+  height:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:18px;
+  background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.03));
+  border:1px solid rgba(255,255,255,.16);
+  box-shadow:0 24px 60px -18px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.18);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  overflow:hidden;
+  padding:10px;
+}
+.orbit-item .frame img{
+  width:100%;height:100%;object-fit:contain;
+  filter:drop-shadow(0 10px 18px rgba(0,0,0,.55));
+}
+/* ط´ظ…ط§ط±ظ‡â€ŒغŒ ع©ظˆع†ع© ط±ظˆغŒ طھطµظˆغŒط± */
+.orbit-item .idx{
+  position:absolute;
+  top:-9px;right:-9px;
+  width:26px;height:26px;
+  display:grid;place-items:center;
+  border-radius:50%;
+  font-size:11px;font-weight:800;
+  color:#14140f;
+  background:linear-gradient(140deg,var(--gold),var(--gold-2));
+  box-shadow:0 6px 16px rgba(255,183,3,.4);
+}
+
+/* ==========================================================================
+   غµ. ع©ط§ط±طھâ€Œظ‡ط§غŒ ظپط±ظˆط´
+   ========================================================================== */
+.slots{
+  position:absolute;
+  left:0;right:0;
+  bottom:3.5vh;
+  z-index:3;
+  display:grid;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  gap:14px;
+  padding:0 3vw;
+  max-width:1180px;
+  margin:0 auto;
+}
+.slot{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+}
+.slot-frame{
+  position:relative;
+  width:100%;
+  max-width:168px;
+  aspect-ratio:4/5;
+  border-radius:18px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:var(--panel);
+  border:1px dashed rgba(255,255,255,.16);
+  transition:border-color .45s ease, background .45s ease, box-shadow .45s ease;
+  overflow:hidden;
+  padding:10px;
+}
+.slot-frame::after{
+  content:"";
+  position:absolute;inset:0;
+  background:radial-gradient(60% 60% at 50% 40%,rgba(255,209,102,.16),transparent 70%);
+  opacity:0;
+  transition:opacity .5s ease;
+}
+.slot-frame img{
+  width:100%;height:100%;object-fit:contain;
+  opacity:0;
+  transform:scale(.86);
+  transition:opacity .45s ease,transform .55s cubic-bezier(.22,1,.36,1);
+  filter:drop-shadow(0 10px 18px rgba(0,0,0,.5));
+}
+.slot.is-filled .slot-frame{
+  border-style:solid;
+  border-color:rgba(255,209,102,.55);
+  background:var(--panel-2);
+  box-shadow:0 18px 45px -22px rgba(255,183,3,.7);
+}
+.slot.is-filled .slot-frame::after{opacity:1}
+.slot.is-filled .slot-frame img{opacity:1;transform:scale(1)}
+
+.slot-name{
+  font-size:clamp(9px,1vw,12.5px);
+  font-weight:700;
+  color:#c9c9db;
+  text-align:center;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  max-width:100%;
+  transition:color .4s ease;
+}
+.slot.is-filled .slot-name{color:var(--gold)}
+.slot-price{
+  font-size:clamp(8px,.85vw,11px);
+  color:var(--muted);
+  direction:ltr;
+}
+.slot-price b{color:#e8e8f2;font-weight:700}
+
+/* ==========================================================================
+   غ¶. ظ†ظˆط§ط± ظ¾غŒط´ط±ظپطھ ط§ط³ع©ط±ظˆظ„
+   ========================================================================== */
+.rail{
+  position:absolute;
+  top:0;left:0;right:0;
+  height:3px;
+  background:rgba(255,255,255,.06);
+  z-index:7;
+}
+.rail-fill{
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,var(--gold),var(--gold-2));
+  box-shadow:0 0 14px rgba(255,183,3,.8);
+}
+
+/* ==========================================================================
+   غ·. ط±غŒط³ظ¾ط§ظ†ط³غŒظˆ
+   ========================================================================== */
+@media (max-width:900px){
+  :root{--pw:118px;--ph:150px}
+  .slots{
+    grid-template-columns:repeat(6,minmax(0,1fr));
+    gap:10px;
+    padding:0 14px;
+    bottom:2.5vh;
+  }
+  .slot-frame{border-radius:14px;padding:6px;max-width:112px}
+  .slot-name{font-size:10px}
+  .slot-price{font-size:9px}
+  .hero-copy{top:3.5vh}
+  .hero-copy h1{font-size:clamp(1.5rem,5.6vw,2.4rem)}
+  .hero-copy .sub{font-size:.78rem;max-width:340px;margin-inline:auto}
+}
+
+/* ظ…ظˆط¨ط§غŒظ„: ع©ط§ط±طھâ€Œظ‡ط§ ط¯ظˆ ط±ط¯غŒظپ ط³ظ‡â€Œطھط§غŒغŒ ظ…غŒâ€Œط´ظˆظ†ط¯ طھط§ ظ‚ط¯ط´ط§ظ† ط²غŒط§ط¯ ظ†ط´ظˆط¯ */
+@media (max-width:760px){
+  :root{--pw:96px;--ph:122px}
+  .slots{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:8px 12px;
+    bottom:2vh;
+  }
+  .slot-frame{max-width:92px}
+  .slot-name{font-size:9.5px}
+  .slot-price{display:none}
+  .hero-copy .sub{display:none}
+  .hero-copy h1{font-size:clamp(1.4rem,6.4vw,1.9rem)}
+  .eyebrow{font-size:10px;padding:4px 10px;margin-bottom:8px}
+  .hint{margin-top:10px}
+}
+@media (max-width:420px){
+  :root{--pw:82px;--ph:104px}
+  .slot-frame{max-width:80px}
+}
+
+/* طµظپط­ظ‡â€Œظ‡ط§غŒ ع©ظˆطھط§ظ‡ (ظ„ظ¾â€Œطھط§ظ¾ ع©ظˆع†ع© / ظ…ظˆط¨ط§غŒظ„ ط®ظˆط§ط¨غŒط¯ظ‡): ظ‡غŒط±ظˆ ط±ط§ ط¬ظ…ط¹â€Œطھط± ظ…غŒâ€Œع©ظ†غŒظ… */
+@media (max-height:720px){
+  .hero-copy{top:2.5vh}
+  .hero-copy .sub{display:none}
+  .hint{margin-top:10px}
+  .slots{bottom:2vh}
+}
+</style>
+</head>
+
+<body>
+
+<!-- âœ… ع©ظ„ ظ…ط³غŒط± ط§ط³ع©ط±ظˆظ„ (ط§ط±طھظپط§ط¹ = ظ…ط¯طھ ط§ظ†غŒظ…غŒط´ظ†) -->
+<main class="scroll-track" id="scrollTrack">
+  <section class="stage" id="stage">
+
+    <!-- ظ…طھظ† ظ‡غŒط±ظˆ -->
+    <header class="hero-copy" id="heroCopy">
+      <p class="eyebrow">ع©ط§ظ„ع©ط´ظ† غ±غ´غ°غµ</p>
+      <h1>ع†ط±ط®ظ‡â€ŒغŒ ط§ظ†طھط®ط§ط¨</h1>
+      <p class="sub">ط´ط´ ظ…ط­طµظˆظ„ ظ…ظ†طھط®ط¨ ط±ظˆغŒ غŒع© ظ…ط¯ط§ط± ظ…غŒâ€Œع†ط±ط®ظ†ط¯ط› ط¨ط§ ط§ط³ع©ط±ظˆظ„طŒ ظ‡ط± ع©ط¯ط§ظ… ط§ط² ظ…ط¯ط§ط± ط®ط§ط±ط¬ ظˆ ط¯ط± ط¬ط§غŒ ط®ظˆط¯ط´ ظ…غŒâ€Œظ†ط´غŒظ†ط¯.</p>
+      <p class="hint" id="hint">â†“ ط§ط³ع©ط±ظˆظ„ ع©ظ†غŒط¯</p>
+    </header>
+
+    <!-- ط­ظ„ظ‚ظ‡â€ŒغŒ ط±ط§ظ‡ظ†ظ…ط§ -->
+    <div class="ring" id="ring"><span></span></div>
+
+    <!-- âœ… ع©ط§ظ†طھغŒظ†ط± ع†ط±ط®ط´غŒ ظ…ط­طµظˆظ„ط§طھ (ط¢غŒطھظ…â€Œظ‡ط§ ط¨ط§ JS ط³ط§ط®طھظ‡ ظ…غŒâ€Œط´ظˆظ†ط¯) -->
+    <div class="orbit" id="orbit"></div>
+
+    <!-- âœ… ع©ط§ط±طھâ€Œظ‡ط§غŒ ظپط±ظˆط´ (ط¨ط§ JS ط³ط§ط®طھظ‡ ظ…غŒâ€Œط´ظˆظ†ط¯) -->
+    <div class="slots" id="slots"></div>
+
+    <div class="rail"><div class="rail-fill" id="railFill"></div></div>
+  </section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+<script>
+/* ==========================================================================
+   âڑ™ï¸ڈ  طھظ†ط¸غŒظ…ط§طھ â€” ظ‡ظ…ظ‡â€Œع†غŒط² ط§ط² ظ‡ظ…غŒظ†â€Œط¬ط§ ع©ظ†طھط±ظ„ ظ…غŒâ€Œط´ظˆط¯
+   ========================================================================== */
+const CONFIG = {
+  /* âœ… ط¢ط¯ط±ط³ طھطµط§ظˆغŒط± PNG ظ…ط­طµظˆظ„ط§طھ.
+     ظپط§غŒظ„â€Œظ‡ط§ ط±ط§ ط¯ط± ظ¾ظˆط´ظ‡â€ŒغŒ img/ ع©ظ†ط§ط± ظ‡ظ…غŒظ† index.html ط¨ع¯ط°ط§ط±غŒط¯.
+     طھط§ ظˆظ‚طھغŒ ظپط§غŒظ„ ظ…ظˆط¬ظˆط¯ ظ†ط¨ط§ط´ط¯طŒ غŒع© طھطµظˆغŒط± ط¬ط§غŒع¯ط²غŒظ† SVG ظ†ظ…ط§غŒط´ ط¯ط§ط¯ظ‡ ظ…غŒâ€Œط´ظˆط¯. */
+  images: [
+    'img/product1.png',
+    'img/product2.png',
+    'img/product3.png',
+    'img/product4.png',
+    'img/product5.png',
+    'img/product6.png'
+  ],
+
+  names: ['ظ‡ط¯ظپظˆظ† ط§ط³طھظˆط¯غŒظˆغŒغŒ','ط³ط§ط¹طھ ظ‡ظˆط´ظ…ظ†ط¯','ع©ظپط´ ط±ظˆط²ظ…ط±ظ‡','ط¹غŒظ†ع© ط¢ظپطھط§ط¨غŒ','ع©ظˆظ„ظ‡â€ŒغŒ ط´ظ‡ط±غŒ','ط¹ط·ط± ظ…غŒظ†غŒظ…ط§ظ„'],
+  prices: ['غ´ظ«غ¸غµغ°ظ«غ°غ°غ°','غ¶ظ«غ²غ°غ°ظ«غ°غ°غ°','غ³ظ«غ±غ°غ°ظ«غ°غ°غ°','غ²ظ«غ´غµغ°ظ«غ°غ°غ°','غ±ظ«غ¹غ¸غ°ظ«غ°غ°غ°','غ³ظ«غ·غµغ°ظ«غ°غ°غ°'],
+
+  /* ًں“گ ط´ط¹ط§ط¹ ط¯ط§غŒط±ظ‡: ط¶ط±غŒط¨ ظ†ط³ط¨طھ ط¨ظ‡ ظپط¶ط§غŒ ظ…ظˆط¬ظˆط¯.
+     غ± = ط­ط¯ط§ع©ط«ط± ط¬ط§غŒ ظ…ظ…ع©ظ†طŒ غ°ظ«غ¹ = ع©ظ…غŒ ط¬ظ…ط¹â€Œطھط±طŒ غ±ظ«غ² = ط¨غŒط±ظˆظ†â€Œط²ط¯ع¯غŒ ط¨غŒط´طھط± */
+  radiusFactor: 1,
+
+  /* âœ¨ ظ†ط³ط¨طھ ط§ط±طھظپط§ط¹ ط¨ظ‡ ط¹ط±ط¶ ظ…ط³غŒط±:
+     غ± = ط¯ط§غŒط±ظ‡ ع©ط§ظ…ظ„ | غ°ظ«غµ = ط¨غŒط¶غŒ ظ¾ظ‡ظ† (ظ¾غŒط´ظ†ظ‡ط§ط¯ ط¨ط±ط§غŒ ط¯ط³ع©طھط§ظ¾) | غ±ظ«غ´ = ط¨غŒط¶غŒ ط¨ظ„ظ†ط¯ */
+  ellipse: 0.55,
+
+  /* ًںŒ€ ظ…ط¬ظ…ظˆط¹ ع†ط±ط®ط´ ظ…ط¯ط§ط± ط¯ط± ع©ظ„ ط§ط³ع©ط±ظˆظ„ (ط¯ط±ط¬ظ‡). ظ…ظ†ظپغŒ = ط®ظ„ط§ظپ ط¹ظ‚ط±ط¨ظ‡â€Œظ‡ط§ */
+  rotation: 300,
+
+  /* âڈ±ï¸ڈ ط·ظˆظ„ ظ¾ط±ظˆط§ط² ظ‡ط± ظ…ط­طµظˆظ„ ظˆ ظپط§طµظ„ظ‡â€ŒغŒ ط´ط±ظˆط¹ ظ¾ط±ظˆط§ط²ظ‡ط§ (ظ†ط³ط¨طھ ط¨ظ‡ ع©ظ„ ط§ط³ع©ط±ظˆظ„) */
+  flightDuration: 0.26,
+  flightGap: 0.145,
+
+  /* ًں§ˆ ظ†ط±ظ…غŒ ظ‡ظ…ع¯ط§ظ…غŒ ط¨ط§ ط§ط³ع©ط±ظˆظ„ (غ± = ظ†ط±ظ…طŒ غ° = ظپظˆط±غŒ) */
+  scrub: 1
+};
+
+/* ==========================================================================
+   ط§ط¨ط²ط§ط±ظ‡ط§غŒ ع©ظ…ع©غŒ
+   ========================================================================== */
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const lerp  = (a, b, t) => a + (b - a) * t;
+/* ط³غŒظ†ظ…ط§طھغŒع© ظ†ط±ظ… ط¨ط±ط§غŒ ط´ط±ظˆط¹ ظˆ ظ¾ط§غŒط§ظ† ظ¾ط±ظˆط§ط² */
+const easeInOutCubic = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2;
+const smoothstep = (a, b, x) => { const t = clamp((x-a)/(b-a), 0, 1); return t*t*(3-2*t); };
+
+/* طھطµظˆغŒط± ط¬ط§غŒع¯ط²غŒظ† ط¯ط± طµظˆط±طھ ظ†ط¨ظˆط¯ظ† ظپط§غŒظ„ PNG (طھط§ ط¯ظ…ظˆ ط®ط§ظ„غŒ ظ†ظ…ط§ظ†ط¯) */
+function fallbackImage(name, i){
+  const hues = [[255,209,102],[140,180,255],[255,140,160],[150,255,210],[200,160,255],[255,180,120]];
+  const [r,g,b] = hues[i % hues.length];
+  const svg = `
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 380">
+    <defs>
+      <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="rgba(${r},${g},${b},.95)"/>
+        <stop offset="1" stop-color="rgba(${r},${g},${b},.35)"/>
+      </linearGradient>
+    </defs>
+    <rect x="55" y="70" width="190" height="230" rx="46" fill="url(#g)"/>
+    <circle cx="150" cy="165" r="52" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="6"/>
+    <circle cx="150" cy="165" r="16" fill="rgba(255,255,255,.85)"/>
+    <rect x="105" y="255" width="90" height="12" rx="6" fill="rgba(255,255,255,.55)"/>
+  </svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.trim());
+}
+
+/* ==========================================================================
+   ط³ط§ط®طھ DOM
+   ========================================================================== */
+const stage  = document.getElementById('stage');
+const orbit  = document.getElementById('orbit');
+const slotsEl= document.getElementById('slots');
+const ring   = document.getElementById('ring');
+const ringSpan = ring.querySelector('span');
+const heroCopy = document.getElementById('heroCopy');
+const hint   = document.getElementById('hint');
+const railFill = document.getElementById('railFill');
+
+const N = CONFIG.images.length;
+const items = [];   // ط¢غŒطھظ…â€Œظ‡ط§غŒ ع†ط±ط®ط§ظ†
+const slots = [];   // ع©ط§ط±طھâ€Œظ‡ط§غŒ ظپط±ظˆط´
+
+function build(){
+  for (let i = 0; i < N; i++){
+
+    /* --- ط¢غŒطھظ… ع†ط±ط®ط§ظ† --- */
+    const el = document.createElement('div');
+    el.className = 'orbit-item';
+    el.innerHTML = `
+      <div class="frame">
+        <img src="${CONFIG.images[i]}" alt="${CONFIG.names[i]}">
+      </div>
+      <span class="idx">${i + 1}</span>`;
+    const img = el.querySelector('img');
+    img.onerror = () => { img.onerror = null; img.src = fallbackImage(CONFIG.names[i], i); };
+    orbit.appendChild(el);
+
+    /* --- ع©ط§ط±طھ ظپط±ظˆط´ --- */
+    const slot = document.createElement('article');
+    slot.className = 'slot';
+    slot.innerHTML = `
+      <div class="slot-frame">
+        <img src="${CONFIG.images[i]}" alt="${CONFIG.names[i]}">
+      </div>
+      <h3 class="slot-name">${CONFIG.names[i]}</h3>
+      <p class="slot-price"><b>${CONFIG.prices[i]}</b> طھظˆظ…ط§ظ†</p>`;
+    const sImg = slot.querySelector('.slot-frame img');
+    sImg.onerror = () => { sImg.onerror = null; sImg.src = fallbackImage(CONFIG.names[i], i); };
+    slotsEl.appendChild(slot);
+
+    /* ط²ط§ظˆغŒظ‡â€ŒغŒ ط´ط±ظˆط¹: ط§ط² ط¨ط§ظ„ط§ (غ±غ² ط³ط§ط¹طھ) ظˆ ظ¾ط®ط´ ظ…ط³ط§ظˆغŒ ط±ظˆغŒ ظ…ط­غŒط· */
+    const angle = -90 + (360 / N) * i;
+
+    items.push({ el, angle, tx: 0, ty: 0, fit: 1 });
+    slots.push({ el: slot, frame: slot.querySelector('.slot-frame'), img: sImg });
+  }
+}
+
+/* ==========================================================================
+   ط§ظ†ط¯ط§ط²ظ‡â€Œع¯غŒط±غŒ: ظ…ط±ع©ط² ظ…ط¯ط§ط±طŒ ط´ط¹ط§ط¹ ظˆ ظ…ط®طھطµط§طھ ظ‡ط¯ظپ ظ‡ط± ع©ط§ط±طھ
+   (ط¨ط§ ظ‡ط± طھط؛غŒغŒط± ط§ظ†ط¯ط§ط²ظ‡â€ŒغŒ طµظپط­ظ‡ ط¯ظˆط¨ط§ط±ظ‡ ط­ط³ط§ط¨ ظ…غŒâ€Œط´ظˆط¯)
+   ========================================================================== */
+const geo = { cx: 0, cy: 0, Rx: 120, Ry: 90, stageW: 0, stageH: 0 };
+
+/* âœ… ظ…ظˆظ‚ط¹غŒطھ غŒع© ط§ظ„ظ…ط§ظ† ظ†ط³ط¨طھ ط¨ظ‡ ط±غŒط´ظ‡طŒ ظ…ط³طھظ‚ظ„ ط§ط² طھط±ظ†ط³ظپظˆط±ظ…â€Œظ‡ط§غŒ GSAP.
+   (ظˆظ‚طھغŒ GSAP ط±ظˆغŒ ظˆط§ظ„ط¯ طھط±ظ†ط³ظپظˆط±ظ… ظ…غŒâ€Œع¯ط°ط§ط±ط¯طŒ offsetParent ط¹ظˆط¶ ظ…غŒâ€Œط´ظˆط¯طŒ
+    ظ¾ط³ ط²ظ†ط¬غŒط±ظ‡â€ŒغŒ offsetParent ط±ط§ طھط§ ط±غŒط´ظ‡ ط¬ظ…ط¹ ظ…غŒâ€Œط²ظ†غŒظ…) */
+function offsetFrom(el, root){
+  let x = 0, y = 0, node = el;
+  while (node && node !== root){
+    x += node.offsetLeft;
+    y += node.offsetTop;
+    node = node.offsetParent;
+  }
+  return { x, y };
+}
+
+function measure(){
+  const s = stage.getBoundingClientRect();
+  geo.stageW = s.width;
+  geo.stageH = s.height;
+
+  /* âœ… ط¨ط§ offset ط§ظ†ط¯ط§ط²ظ‡ ظ…غŒâ€Œع¯غŒط±غŒظ… طھط§ طھط±ظ†ط³ظپظˆط±ظ…â€Œظ‡ط§غŒ ط§ظ†غŒظ…غŒط´ظ† ظˆط±ظˆط¯غŒ ط§ط«ط± ظ†ع¯ط°ط§ط±ظ†ط¯ */
+  const heroBottom = heroCopy.offsetTop + heroCopy.offsetHeight;
+  const slotsTop   = slotsEl.offsetTop;
+  const pw = items[0].el.offsetWidth  || 150;
+  const ph = items[0].el.offsetHeight || 190;
+
+  /* âœ… ظ…ط±ع©ط² ط¹ظ…ظˆط¯غŒ ظ…ط¯ط§ط± = ظˆط³ط· ظپط¶ط§غŒ ط®ط§ظ„غŒ ط¨غŒظ† ظ…طھظ† ظ‡غŒط±ظˆ ظˆ ع©ط§ط±طھâ€Œظ‡ط§ */
+  const bandTop    = Math.max(heroBottom + 8, 0);
+  const bandBottom = slotsTop - 8;
+  geo.cy = (bandTop + bandBottom) / 2;
+  geo.cx = s.width / 2;
+  geo.pw = pw;
+  geo.ph = ph;
+
+  /* âœ… ط´ط¹ط§ط¹ ط§ظپظ‚غŒ ظˆ ط¹ظ…ظˆط¯غŒ ظ…ط³غŒط±.
+     ط§ط±طھظپط§ط¹ ظ…ط­ط¯ظˆط¯ ط§ط³طھطŒ ظ¾ط³ ط§ط±طھظپط§ط¹ ط±ط§ ظ…غŒâ€Œع¯غŒط±غŒظ… ظˆ ط¹ط±ط¶ ط±ط§ ط§ط² ظ†ط³ط¨طھ ط¨غŒط¶غŒ ظ…غŒâ€Œط³ط§ط²غŒظ…. */
+  const availH = (bandBottom - bandTop) / 2 - ph * 0.42;
+  const availW = s.width / 2 - pw / 2 - 8;
+  const k = Math.max(0.2, CONFIG.ellipse);
+  const Ry = Math.max(46, Math.min(availH, availW * k) * CONFIG.radiusFactor);
+  const Rx = Math.max(60, (k >= 0.999 ? Ry : Ry / k) * CONFIG.radiusFactor);
+  geo.Rx = Math.min(Rx, availW);
+  geo.Ry = Math.min(Ry, geo.Rx * k);
+
+  /* ط¬ط§غŒâ€Œع¯ط°ط§ط±غŒ ظ…ط¯ط§ط± ظˆ ط­ظ„ظ‚ظ‡ ط±ظˆغŒ ظ…ط±ع©ط² ظ…ط­ط§ط³ط¨ظ‡â€Œط´ط¯ظ‡ */
+  orbit.style.top  = geo.cy + 'px';
+  orbit.style.left = geo.cx + 'px';
+  ring.style.top   = geo.cy + 'px';
+  ring.style.left  = geo.cx + 'px';
+  ring.style.width  = (geo.Rx * 2) + 'px';
+  ring.style.height = (geo.Ry * 2) + 'px';
+
+  /* âœ… ظ…ط®طھطµط§طھ ظ…ط±ع©ط² ظ‡ط± ع©ط§ط±طھ ظ†ط³ط¨طھ ط¨ظ‡ ظ…ط±ع©ط² ظ…ط¯ط§ط± (ظ…ظ‚طµط¯ ظ¾ط±ظˆط§ط² ظ‡ط± ظ…ط­طµظˆظ„) */
+  items.forEach((it, i) => {
+    const frame = slots[i].frame;
+    const p = offsetFrom(frame, stage);
+
+    it.tx = p.x + frame.offsetWidth  / 2 - geo.cx;
+    it.ty = p.y + frame.offsetHeight / 2 - geo.cy;
+
+    /* ط§ظ†ط¯ط§ط²ظ‡â€ŒغŒ ظ†ظ‡ط§غŒغŒ: طھطµظˆغŒط± ط¯ظ‚غŒظ‚ط§ظ‹ ظ‡ظ…â€Œط§ظ†ط¯ط§ط²ظ‡â€ŒغŒ ط¯ظ‡ط§ظ†ظ‡â€ŒغŒ ع©ط§ط±طھ ط´ظˆط¯ */
+    it.fit = (frame.offsetWidth * 0.92) / pw;
+  });
+}
+
+/* ==========================================================================
+   ًںژ¬ ط±ظ†ط¯ط± ط§ظ†غŒظ…غŒط´ظ† â€” ظ‡ظ…ظ‡â€Œع†غŒط² ط§ط² ط±ظˆغŒ غŒع© ط¹ط¯ط¯ (progress) ظ…ط­ط§ط³ط¨ظ‡ ظ…غŒâ€Œط´ظˆط¯
+   ========================================================================== */
+function render(p){
+  const rot = p * CONFIG.rotation;          // ع†ط±ط®ط´ ظ…ط¯ط§ط±
+  const rad = Math.PI / 180;
+
+  items.forEach((it, i) => {
+    /* --- ظ…ظˆظ‚ط¹غŒطھ ط±ظˆغŒ ظ…ط¯ط§ط± ط¯ط± ط§غŒظ† ظ„ط­ط¸ظ‡ --- */
+    const a  = (it.angle + rot) * rad;
+    const ox = Math.cos(a) * geo.Rx;
+    const oy = Math.sin(a) * geo.Ry;
+
+    /* ط¹ظ…ظ‚: ط¢غŒطھظ…â€Œظ‡ط§غŒ ظ¾ط§غŒغŒظ† ظ…ط¯ط§ط± ط¨ط²ط±ع¯â€Œطھط± ظˆ ط¬ظ„ظˆطھط± ط¯غŒط¯ظ‡ ظ…غŒâ€Œط´ظˆظ†ط¯ */
+    const depth = (Math.sin(a) + 1) / 2;               // غ°..غ±
+    const oScale = 0.72 + depth * 0.30;
+
+    /* --- ط²ظ…ط§ظ†â€Œط¨ظ†ط¯غŒ ظ¾ط±ظˆط§ط² ط§غŒظ† ظ…ط­طµظˆظ„ --- */
+    const start = i * CONFIG.flightGap;
+    const t = clamp((p - start) / CONFIG.flightDuration, 0, 1);
+    const e = easeInOutCubic(t);
+
+    /* --- طھط±ع©غŒط¨ ظ…ط¯ط§ط± â†’ ع©ط§ط±طھ --- */
+    const x = lerp(ox, it.tx, e);
+    const y = lerp(oy, it.ty, e);
+    const s = lerp(oScale, it.fit, e);
+
+    /* ع†ط±ط®ط´ ظ…ظ„ط§غŒظ… ظ…ظˆظ‚ط¹ ط´ظ†ط§ ط¯ط± ظ…ط¯ط§ط±طŒ طµظپط± ط¯ط± ظ„ط­ط¸ظ‡â€ŒغŒ ظ†ط´ط³طھظ† */
+    const tilt = Math.sin(a) * 7 * (1 - e);
+
+    /* ظ…ط­ظˆ ط´ط¯ظ† ط¢ط®ط± ظ¾ط±ظˆط§ط² (ع©ط§ط±طھ ط®ظˆط¯ط´ طھطµظˆغŒط± ط±ط§ ظ†ط´ط§ظ† ظ…غŒâ€Œط¯ظ‡ط¯) */
+    const fade = 1 - smoothstep(0.92, 1, t);
+
+    gsap.set(it.el, {
+      x, y,
+      xPercent: -50, yPercent: -50,
+      scale: s,
+      rotation: tilt,
+      opacity: fade,
+      zIndex: t > 0.001 ? 60 : Math.round(depth * 20),
+      force3D: true
+    });
+
+    /* --- ع©ط§ط±طھ ظ…ظ‚طµط¯: ظ¾ط± ط´ط¯ظ† --- */
+    const filled = t >= 0.86;
+    const slot = slots[i];
+    if (slot.el.classList.contains('is-filled') !== filled){
+      slot.el.classList.toggle('is-filled', filled);
+    }
+  });
+
+  /* ط­ظ„ظ‚ظ‡â€ŒغŒ ط±ط§ظ‡ظ†ظ…ط§ ط¨ط§ ظ…ط¯ط§ط± ظ…غŒâ€Œع†ط±ط®ط¯ ظˆ ع©ظ…â€Œع©ظ… ظ…ط­ظˆ ظ…غŒâ€Œط´ظˆط¯ */
+  gsap.set(ring, { rotation: rot, opacity: 0.55 * (1 - smoothstep(0.05, 0.55, p)) });
+
+  /* ظ…طھظ† ظ‡غŒط±ظˆ ع©ظ…غŒ ط¨ط§ظ„ط§ ظ…غŒâ€Œط±ظˆط¯ ظˆ ظ…ط­ظˆ ظ…غŒâ€Œط´ظˆط¯ */
+  gsap.set(heroCopy, { y: -40 * smoothstep(0, 0.30, p), opacity: 1 - 0.75 * smoothstep(0, 0.35, p) });
+  gsap.set(hint, { opacity: 1 - smoothstep(0, 0.08, p) });
+
+  railFill.style.width = (p * 100) + '%';
+}
+
+/* ==========================================================================
+   ط±ط§ظ‡â€Œط§ظ†ط¯ط§ط²غŒ
+   ========================================================================== */
+function init(){
+  build();
+  measure();
+  render(0);
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  /* âœ… غŒع© ScrollTrigger ط¨ط±ط§غŒ ع©ظ„ ط§ظ†غŒظ…غŒط´ظ† (ظ†ظ‡ ط´ط´ طھط§) */
+  const st = ScrollTrigger.create({
+    trigger: '#scrollTrack',
+    start: 'top top',
+    end: 'bottom bottom',
+    scrub: CONFIG.scrub,
+    /* ع†ظˆظ† ط§ط² position:sticky ط§ط³طھظپط§ط¯ظ‡ ظ…غŒâ€Œع©ظ†غŒظ…طŒ pin ظ„ط§ط²ظ… ظ†غŒط³طھ */
+    onUpdate: self => render(self.progress),
+    onRefresh: self => { measure(); render(self.progress); }
+  });
+
+  /* ظˆط±ظˆط¯ ط§ظˆظ„غŒظ‡â€ŒغŒ طµط­ظ†ظ‡ */
+  const intro = gsap.timeline({
+    /* âœ… ط¨ط¹ط¯ ط§ط² ظ¾ط§غŒط§ظ† ط§ظ†غŒظ…غŒط´ظ† ظˆط±ظˆط¯غŒطŒ غŒع© ط¨ط§ط± ط¯غŒع¯ط± ط§ظ†ط¯ط§ط²ظ‡â€Œع¯غŒط±غŒ ظ…غŒâ€Œع©ظ†غŒظ…
+          طھط§ ظ…ط®طھطµط§طھ ع©ط§ط±طھâ€Œظ‡ط§ ط¯ظ‚غŒظ‚ ط¨ط§ط´ط¯ */
+    onComplete: () => { measure(); ScrollTrigger.refresh(); render(st.progress); }
+  });
+
+  intro
+    .from('.hero-copy > *', { y: 26, opacity: 0, duration: .85, stagger: .1, ease: 'power3.out' }, .1)
+    .from('.orbit-item',   { opacity: 0, scale: .4, duration: .9, stagger: .06, ease: 'back.out(1.5)' }, .25)
+    .from('.slot',         { y: 24, opacity: 0, duration: .7, stagger: .05, ease: 'power2.out' }, .45);
+
+  /* طھط؛غŒغŒط± ط§ظ†ط¯ط§ط²ظ‡: ط¯ظˆط¨ط§ط±ظ‡ ط§ظ†ط¯ط§ط²ظ‡â€Œع¯غŒط±غŒ ظˆ ط±ط³ظ… ع©ظ† */
+  let rt;
+  window.addEventListener('resize', () => {
+    clearTimeout(rt);
+    rt = setTimeout(() => {
+      measure();
+      ScrollTrigger.refresh();
+      render(st.progress);
+    }, 120);
+  });
+
+  /* ط§ط·ظ…غŒظ†ط§ظ† ط§ط² ط§ظ†ط¯ط§ط²ظ‡â€Œع¯غŒط±غŒ ط¯ط±ط³طھ ط¨ط¹ط¯ ط§ط² ظ„ظˆط¯ ظپظˆظ†طھ/طھطµط§ظˆغŒط± */
+  window.addEventListener('load', () => { measure(); ScrollTrigger.refresh(); render(st.progress); });
+  if (document.fonts && document.fonts.ready){
+    document.fonts.ready.then(() => { measure(); ScrollTrigger.refresh(); render(st.progress); });
+  }
+}
+
+init();
+</script>
+<script>
+/* فقط برای تست: ?p=0.5 */
+window.addEventListener("load", () => {
+  const p = parseFloat(new URLSearchParams(location.search).get("p") || "0");
+  const t = document.getElementById("scrollTrack");
+  const max = t.offsetHeight - innerHeight;
+  requestAnimationFrame(() => window.scrollTo(0, max * p));
+});
+</script></body>
+</html>
+
