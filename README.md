@@ -1,5 +1,13 @@
 # گالری چرخان محصول — GSAP ScrollTrigger (Circular Scroll Gallery)
 
+## تصاویر محیط پروژه | Screenshots
+
+نمای واقعی صفحه در مرورگر هنگام اجرای محلی.
+
+Actual browser capture of the locally running page.
+
+![گالری چرخان محصولات — Circular product gallery](docs/screenshots/main.png)
+
 ## معرفی (فارسی)
 
 یک **قطعه کد (Code Snippet)** از افکت‌های ترند اسکرولی — محصولات در یک **دایره بالای صفحه** نمایش داده می‌شوند و با اسکرول، هر محصول از بالای حلقه خارج شده و در **باکس مرکزی** جای می‌گیرد. ساخته‌شده با **GSAP + ScrollTrigger**.
